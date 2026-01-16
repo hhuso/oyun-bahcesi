@@ -1,0 +1,33 @@
+name: Publish to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v3
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - run: flutter pub get
+      
+      # Depo adını URL'den alıp base-href olarak ayarlayan dinamik bir build komutu.
+      # Ancak şimdilik standart build yapıyoruz. Eğer proje bir alt klasörde çalışacaksa 
+      # (örneğin username.github.io/repo-name/), build komutuna --base-href eklemek gerekebilir.
+      # Kullanıcıya bunu soracağız veya otomatik algılamaya çalışacağız.
+      # Şimdilik varsayılan olarak '/' kabul ediliyor.
+      - run: flutter build web --release --base-href "/oyun-bahcesi/"
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./build/web
